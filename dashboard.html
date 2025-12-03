@@ -1,38 +1,64 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Aahar — Dashboard</title>
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aahar Tandoori Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+        requireAuth();
+    </script>
 </head>
-<body class="app-body">
-  <div id="sidebar-root"></div>
 
-  <div class="main-content" id="main">
-    <div id="topbar-root"></div>
+<body>
 
-    <div class="dashboard-grid" id="dashboard-grid">
-      <div class="card">Today's Orders: <span id="todayOrders">0</span></div>
-      <div class="card">Live Orders: <span id="liveOrders">0</span></div>
-      <div class="card">Total Items: <span id="totalItems">0</span></div>
-      <div class="card">Kitchen Alerts: <span id="kitchenAlerts">0</span></div>
-    </div>
+    <!-- Header -->
+    <div data-include="header.html"></div>
 
-    <div class="content-section">
-      <h3>Quick Actions</h3>
-      <div class="actions">
-        <a class="action-card" href="pages/products.html">Manage Products</a>
-        <a class="action-card" href="pages/orders.html">View Orders</a>
-        <a class="action-card" href="pages/kitchen-stock.html">Kitchen Stock</a>
-        <a class="action-card" href="pages/reports.html">Reports</a>
-      </div>
-    </div>
-  </div>
+    <!-- Sidebar -->
+    <div data-include="sidebar.html"></div>
 
-  <script src="js/firebase-config.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/main.js"></script>
+    <!-- Main body -->
+    <main class="main-dashboard">
+
+        <h2 class="page-title">Dashboard Overview</h2>
+
+        <div class="card-grid">
+
+            <div class="dash-card">
+                <h3>Today's Sales</h3>
+                <p id="salesToday">₹0</p>
+            </div>
+
+            <div class="dash-card">
+                <h3>Active Orders</h3>
+                <p id="activeOrders">0</p>
+            </div>
+
+            <div class="dash-card">
+                <h3>Menu Items</h3>
+                <p id="menuCount">0</p>
+            </div>
+
+            <div class="dash-card">
+                <h3>Low Stock Items</h3>
+                <p id="lowStock">0</p>
+            </div>
+
+        </div>
+    </main>
+
 </body>
 </html>

@@ -1,29 +1,34 @@
-// Simple auth flow (requires firebase-config.js)
-document.addEventListener('DOMContentLoaded', ()=> {
-  const loginBtn = document.getElementById('loginBtn');
-  if(loginBtn){
-    loginBtn.addEventListener('click', async ()=>{
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-      try{
-        await auth.signInWithEmailAndPassword(email, password);
-        window.location.href = 'dashboard.html';
-      }catch(e){
-        document.getElementById('login-msg').innerText = e.message;
-      }
-    });
-  }
+// -----------------------------
+// AUTHENTICATION SYSTEM
+// -----------------------------
 
-  // Protect pages: redirect to login if not logged in
-  auth.onAuthStateChanged(user=>{
-    const protectedPaths = ['dashboard.html','pages/products.html','pages/orders.html','pages/kitchen-stock.html','pages/reports.html','pages/settings.html'];
-    const path = location.pathname.split('/').pop();
-    if(!user && protectedPaths.includes(path)){
-      location.href = 'index.html';
+// Login Function
+async function loginUser(email, password) {
+    try {
+        const result = await _auth.signInWithEmailAndPassword(email, password);
+        localStorage.setItem("authUser", result.user.uid);
+        window.location.href = "dashboard.html";
+    } catch (err) {
+        alert("Login Failed: " + err.message);
     }
-  });
-});
+}
 
-function logout(){
-  auth.signOut().then(()=> location.href = 'index.html');
+// Logout Function
+function logoutUser() {
+    _auth.signOut().then(() => {
+        localStorage.removeItem("authUser");
+        window.location.href = "index.html";
+    });
+}
+
+// Guard: Block dashboard if not logged in
+function requireAuth() {
+    const user = localStorage.getItem("authUser");
+
+    _auth.onAuthStateChanged((u) => {
+        if (!u || !user) {
+            localStorage.removeItem("authUser");
+            window.location.href = "index.html";
+        }
+    });
 }
