@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings — Aahar</title>
+<link rel="stylesheet" href="../css/style.css"></head>
+<body class="app-body">
+  <div id="sidebar-root"></div>
+  <div class="main-content">
+    <div id="topbar-root"></div>
+    <h2>Settings</h2>
+    <div style="max-width:640px">
+      <label>Restaurant name</label>
+      <input id="restName" placeholder="e.g., Aahar Tandoori" />
+      <label>Upload logo</label>
+      <input id="logoUpload" type="file" accept="image/*" />
+      <button id="saveSettings" class="primary-btn">Save</button>
+      <div id="settingsMsg" class="muted" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+<script src="../js/firebase-config.js"></script>
+<script>
+document.getElementById('saveSettings').addEventListener('click', async ()=>{
+  const name = document.getElementById('restName').value.trim();
+  const file = document.getElementById('logoUpload').files[0];
+  if(file){
+    const ref = storage.ref().child('settings/logo_'+Date.now()+'/'+file.name);
+    const up = await ref.put(file);
+    const url = await up.ref.getDownloadURL();
+    await db.collection('settings').doc('meta').set({name,logo:url,updatedAt:Date.now()});
+    document.getElementById('settingsMsg').innerText='Saved';
+  } else {
+    await db.collection('settings').doc('meta').set({name,updatedAt:Date.now()});
+    document.getElementById('settingsMsg').innerText='Saved';
+  }
+});
+</script>
+<script src="../js/auth.js"></script>
+<script src="../js/ui.js"></script>
+</body>
+</html>

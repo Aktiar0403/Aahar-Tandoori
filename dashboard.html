@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aahar — Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="app-body">
+  <div id="sidebar-root"></div>
+
+  <div class="main-content" id="main">
+    <div id="topbar-root"></div>
+
+    <div class="dashboard-grid" id="dashboard-grid">
+      <div class="card">Today's Orders: <span id="todayOrders">0</span></div>
+      <div class="card">Live Orders: <span id="liveOrders">0</span></div>
+      <div class="card">Total Items: <span id="totalItems">0</span></div>
+      <div class="card">Kitchen Alerts: <span id="kitchenAlerts">0</span></div>
+    </div>
+
+    <div class="content-section">
+      <h3>Quick Actions</h3>
+      <div class="actions">
+        <a class="action-card" href="pages/products.html">Manage Products</a>
+        <a class="action-card" href="pages/orders.html">View Orders</a>
+        <a class="action-card" href="pages/kitchen-stock.html">Kitchen Stock</a>
+        <a class="action-card" href="pages/reports.html">Reports</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

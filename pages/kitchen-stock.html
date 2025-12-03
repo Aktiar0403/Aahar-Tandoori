@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitchen Stock — Aahar</title>
+<link rel="stylesheet" href="../css/style.css"></head>
+<body class="app-body">
+  <div id="sidebar-root"></div>
+  <div class="main-content">
+    <div id="topbar-root"></div>
+    <h2>Kitchen Stock</h2>
+
+    <div style="max-width:640px">
+      <div style="display:flex;gap:8px">
+        <input id="matName" placeholder="Material name" />
+        <input id="matQty" type="number" placeholder="Quantity" />
+        <button id="addMat" class="primary-btn">Add / Update</button>
+      </div>
+      <div id="matsList" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+<script src="../js/firebase-config.js"></script>
+<script>
+document.getElementById('addMat').addEventListener('click', async ()=>{
+  const name = document.getElementById('matName').value.trim();
+  const qty = Number(document.getElementById('matQty').value||0);
+  if(!name){ alert('enter'); return; }
+  await db.collection('kitchen').doc(name.toLowerCase()).set({name,qty,updatedAt:Date.now()});
+  document.getElementById('matName').value=''; document.getElementById('matQty').value='';
+});
+const matsList = document.getElementById('matsList');
+db.collection('kitchen').onSnapshot(snap=>{
+  matsList.innerHTML='';
+  snap.forEach(doc=>{
+    const d=doc.data();
+    const el = document.createElement('div');
+    el.className='card';
+    el.style.marginBottom='8px';
+    el.innerHTML = `<div><strong>${d.name}</strong> — ${d.qty}</div>`;
+    matsList.appendChild(el);
+  });
+  if(snap.empty) matsList.innerHTML='<div class="muted">No materials</div>';
+});
+</script>
+<script src="../js/auth.js"></script>
+<script src="../js/ui.js"></script>
+</body>
+</html>

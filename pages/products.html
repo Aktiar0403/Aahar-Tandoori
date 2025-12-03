@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Products — Aahar</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="app-body">
+  <div id="sidebar-root"></div>
+  <div class="main-content">
+    <div id="topbar-root"></div>
+
+    <div style="margin-top:12px">
+      <h2>Products</h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <div style="flex:1;min-width:220px">
+          <input id="pname" placeholder="Product name" />
+        </div>
+        <div style="width:160px">
+          <select id="pcat">
+            <option value="starter">Starter</option>
+            <option value="main">Main Course</option>
+            <option value="rice">Rice</option>
+            <option value="drinks">Drinks</option>
+          </select>
+        </div>
+        <div style="width:120px">
+          <input id="pprice" type="number" placeholder="Price" />
+        </div>
+        <div style="width:160px">
+          <label style="display:block">Image</label>
+          <input id="pimage" type="file" accept="image/*" />
+        </div>
+        <div>
+          <button id="addProd" class="primary-btn">Add Product</button>
+        </div>
+      </div>
+
+      <div id="productsGrid" class="products-grid"></div>
+    </div>
+  </div>
+
+  <script src="../js/firebase-config.js"></script>
+  <script>
+    // Simple product add with storage upload
+    const productsGrid = document.getElementById('productsGrid');
+    document.getElementById('addProd').addEventListener('click', async ()=>{
+      const name = document.getElementById('pname').value.trim();
+      const cat = document.getElementById('pcat').value;
+      const price = Number(document.getElementById('pprice').value || 0);
+      const file = document.getElementById('pimage').files[0];
+      if(!name || !file){ alert('Provide name and an image'); return; }
+      const id = 'p_'+Date.now();
+      const storageRef = storage.ref().child('products/'+id+'/'+file.name);
+      const up = await storageRef.put(file);
+      const url = await up.ref.getDownloadURL();
+      await db.collection('products').doc(id).set({name,cat,price,image:url,createdAt:Date.now()});
+      alert('Added');
+      loadProducts();
+      document.getElementById('pname').value=''; document.getElementById('pprice').value='';
+    });
+
+    async function loadProducts(){
+      productsGrid.innerHTML = 'Loading...';
+      const snap = await db.collection('products').orderBy('createdAt','desc').get();
+      productsGrid.innerHTML = '';
+      snap.forEach(doc=>{
+        const d = doc.data();
+        const el = document.createElement('div');
+        el.className='product-card';
+        el.innerHTML = `<img src="${d.image}" alt=""><h4>${d.name}</h4><div>₹${d.price}</div>`;
+        productsGrid.appendChild(el);
+      });
+      if(snap.empty) productsGrid.innerHTML = '<div class="muted">No products yet</div>';
+    }
+
+    // load on start
+    db.collection('products').onSnapshot(()=> loadProducts());
+  </script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orders — Aahar</title>
+<link rel="stylesheet" href="../css/style.css"></head>
+<body class="app-body">
+  <div id="sidebar-root"></div>
+  <div class="main-content">
+    <div id="topbar-root"></div>
+    <h2>Orders</h2>
+    <div id="ordersList">Loading orders...</div>
+  </div>
+
+<script src="../js/firebase-config.js"></script>
+<script>
+const ordersList = document.getElementById('ordersList');
+function renderOrder(doc){
+  const d = doc.data();
+  const el = document.createElement('div');
+  el.className='card';
+  el.style.marginBottom='10px';
+  el.innerHTML = `<div><strong>Order #${doc.id}</strong> — ${new Date(d.createdAt).toLocaleString()}</div>
+  <div>Status: ${d.status || 'new'}</div>
+  <div>Items: ${(d.items||[]).map(i=>i.name).join(', ')}</div>
+  <div style="margin-top:8px">
+    <button onclick="updateStatus('${doc.id}','accepted')">Accept</button>
+    <button onclick="updateStatus('${doc.id}','preparing')">Preparing</button>
+    <button onclick="updateStatus('${doc.id}','ready')">Ready</button>
+  </div>`;
+  ordersList.appendChild(el);
+}
+db.collection('orders').orderBy('createdAt','desc').onSnapshot(snap=>{
+  ordersList.innerHTML='';
+  snap.forEach(doc=> renderOrder(doc));
+  if(snap.empty) ordersList.innerHTML='<div class="muted">No orders</div>';
+});
+function updateStatus(id,status){ db.collection('orders').doc(id).update({status}); }
+</script>
+<script src="../js/auth.js"></script>
+<script src="../js/ui.js"></script>
+</body>
+</html>
